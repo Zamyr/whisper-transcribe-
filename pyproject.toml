@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "whisper-transcribe"
+version = "0.1.0"
+description = "Transcribe audio a texto usando Whisper, offline y gratuito"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+dependencies = [
+    "faster-whisper>=1.0.0",
+]
+
+[project.scripts]
+transcribe = "whisper_transcribe.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
