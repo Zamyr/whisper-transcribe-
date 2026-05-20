@@ -1,7 +1,7 @@
 <div align="center">
   <h1>whisper-transcribe</h1>
   <p>
-    <strong>Offline audio transcription in Spanish, powered by faster-whisper.</strong>
+    <strong>Offline audio transcription powered by faster-whisper.</strong>
   </p>
   <p>
     <a href="#features">Features</a> •
@@ -21,7 +21,7 @@
 
 A simple, cross-platform CLI tool that transcribes audio files to text using [faster-whisper](https://github.com/guillaumekln/faster-whisper). Everything runs **offline** on your own machine — no internet needed after the first model download, no API keys, no data sent anywhere.
 
-Designed for Spanish by default, works in any Whisper-supported language.
+Works in any Whisper-supported language. Default language is Spanish — use `--language` to change.
 
 ---
 
@@ -70,7 +70,7 @@ This transcribes `meeting.mp3` and saves the result as `meeting.txt` in the curr
 ### Specify model
 
 ```bash
-transcribe transcribe meeting.mp3 --model tiny
+transcribe meeting.mp3 --model tiny
 ```
 
 Smaller models are faster but less accurate. Larger models are slower but more precise.
@@ -78,7 +78,7 @@ Smaller models are faster but less accurate. Larger models are slower but more p
 ### Save to a specific directory
 
 ```bash
-transcribe transcribe meeting.mp3 --output-dir ~/Documents/Transcriptions
+transcribe meeting.mp3 --output-dir ~/Documents/Transcriptions
 ```
 
 The filename is auto-generated from the audio file name.
@@ -86,19 +86,19 @@ The filename is auto-generated from the audio file name.
 ### Save with a custom filename
 
 ```bash
-transcribe transcribe meeting.mp3 --output "my_notes.txt"
+transcribe meeting.mp3 --output "my_notes.txt"
 ```
 
 ### Use GPU
 
 ```bash
-transcribe transcribe meeting.mp3 --gpu --model small
+transcribe meeting.mp3 --gpu --model small
 ```
 
 ### See text in real-time
 
 ```bash
-transcribe transcribe meeting.mp3 --verbose
+transcribe meeting.mp3 --verbose
 ```
 
 ### List available models
@@ -114,6 +114,7 @@ transcribe list-models
 | `--model` | `-m` | Model size: `tiny`, `base` (default), `small`, `medium`, `large`, `large-v2`, `large-v3` |
 | `--output` | `-o` | Exact file path for the output `.txt` |
 | `--output-dir` | `-d` | Directory for the output `.txt` (filename auto-generated) |
+| `--language` | `-l` | Audio language code (default: `es` — Spanish). Use `en` for English, `fr` for French, etc. |
 | `--verbose` | `-v` | Print transcribed text to the terminal in real-time |
 | `--gpu` | | Enable CUDA GPU acceleration |
 | `--help` | `-h` | Show help message |
@@ -123,25 +124,37 @@ transcribe list-models
 **Transcribe a meeting using the base model and save to Desktop:**
 
 ```bash
-transcribe transcribe ~/Desktop/meeting.mp3 --output-dir ~/Desktop
+transcribe ~/Desktop/meeting.mp3 --output-dir ~/Desktop
 ```
 
 **Quick draft with the tiny model:**
 
 ```bash
-transcribe transcribe lecture.wav --model tiny
+transcribe lecture.wav --model tiny
 ```
 
 **Full accuracy with large model on GPU:**
 
 ```bash
-transcribe transcribe interview.mp3 --model large-v3 --gpu --verbose
+transcribe interview.mp3 --model large-v3 --gpu --verbose
+```
+
+**Transcribe in English:**
+
+```bash
+transcribe lecture.mp3 --language en
+```
+
+**Transcribe in French:**
+
+```bash
+transcribe podcast.mp3 -l fr
 ```
 
 ## Notes
 
 - The first run downloads the chosen model to `~/.cache/huggingface/hub/`. This is a one-time download per model.
-- The default language is **Spanish**. To transcribe in another language, modify `language="es"` in the source (or open an issue requesting a `--language` flag).
+- The default language is **Spanish** (`-l es`). Use `--language` / `-l` to transcribe in any Whisper-supported language.
 - CPU mode uses `int8` quantization for speed; GPU mode uses `float16`.
 
 ---
@@ -175,7 +188,7 @@ pip install .
 ### Uso básico
 
 ```bash
-transcribe transcribe reunion.mp3
+transcribe reunion.mp3
 ```
 
 Esto transcribe `reunion.mp3` y guarda el resultado como `reunion.txt`.
@@ -187,6 +200,7 @@ Esto transcribe `reunion.mp3` y guarda el resultado como `reunion.txt`.
 | `--model, -m` | Modelo: `tiny`, `base`, `small`, `medium`, `large-v3`, etc. |
 | `--output, -o` | Ruta exacta del archivo `.txt` de salida |
 | `--output-dir, -d` | Carpeta donde guardar el `.txt` (nombre auto-generado) |
+| `--language, -l` | Código de idioma del audio (default: `es`). Ej: `en`, `fr`, `pt` |
 | `--verbose, -v` | Muestra el texto transcrito en la terminal en tiempo real |
 | `--gpu` | Acelera con GPU (CUDA) |
 | `--help, -h` | Muestra la ayuda |
@@ -195,24 +209,27 @@ Esto transcribe `reunion.mp3` y guarda el resultado como `reunion.txt`.
 
 ```bash
 # Transcripción rápida con modelo pequeño
-transcribe transcribe clase.wav --model tiny
+transcribe clase.wav --model tiny
 
 # Guardar en una carpeta específica
-transcribe transcribe entrevista.mp3 -d "C:\Users\Zamyr\Documentos"
+transcribe entrevista.mp3 -d "C:\Users\Zamyr\Documentos"
+
+# Transcribir en inglés
+transcribe english_lecture.mp3 -l en
 
 # Precisión máxima con GPU
-transcribe transcribe podcast.mp3 --model large-v3 --gpu
+transcribe podcast.mp3 --model large-v3 --gpu
 ```
 
 ### Comandos
 
-- `transcribe transcribe <archivo>` — transcribe un archivo de audio
+- `transcribe <archivo>` — transcribe un archivo de audio
 - `transcribe list-models` — lista los modelos disponibles
 
 ### Notas
 
 - El modelo se descarga automáticamente la primera vez que transcribes.
-- Idioma predeterminado: **español**.
+- Idioma predeterminado: **español** (`-l es`). Usá `--language` / `-l` para cambiar a otro idioma.
 - Por defecto usa CPU con cuantización `int8`. Activa `--gpu` si tienes una GPU NVIDIA compatible.
 
 ---

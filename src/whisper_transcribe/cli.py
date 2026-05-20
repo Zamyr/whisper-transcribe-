@@ -20,22 +20,20 @@ MODELS_INFO = {
 }
 
 HELP_TEXT = """
-Uso: transcribe <comando> [opciones]
+Uso: transcribe [opciones] <archivo>
+
+Opciones:
+  --model, -m <nombre>     Modelo a usar (default: base)
+  --output, -o <archivo>   Ruta exacta del .txt de salida
+  --output-dir, -d <dir>   Directorio para el .txt (nombre auto-generado)
+  --language, -l <codigo>  Idioma del audio (default: es)
+  --verbose, -v            Muestra el texto en tiempo real
+  --gpu                    Usar GPU (CUDA) en vez de CPU
+  --help, -h               Muestra esta ayuda
 
 Comandos:
-  transcribe <archivo>   Transcribe audio a texto
-  list-models            Muestra modelos disponibles
+  list-models              Muestra modelos disponibles
 
-Opciones de transcribe:
-  --model, -m <nombre>   Modelo a usar (default: base)
-  --output, -o <archivo> Ruta exacta del .txt de salida
-  --output-dir, -d <dir> Directorio para el .txt (nombre auto-generado)
-  --verbose, -v          Muestra el texto en tiempo real
-  --gpu                  Usar GPU (CUDA) en vez de CPU
-  --help, -h             Muestra esta ayuda
-
-Idioma: espanol (por defecto)
-GPU: desactivada por defecto, activar con --gpu
 Modelo: faster-whisper (https://github.com/guillaumekln/faster-whisper)
 """
 
@@ -83,7 +81,7 @@ def transcribe(args):
 
     print(f"Transcribiendo: {audio_path}")
 
-    segments, info = model.transcribe(audio_path, language="es", beam_size=5)
+    segments, info = model.transcribe(audio_path, language=args.language, beam_size=5)
 
     result_lines = []
     duration = info.duration
@@ -135,33 +133,28 @@ def main():
         print(HELP_TEXT)
         return
 
-    command = sys.argv[1]
-
-    if command == "list-models":
+    if sys.argv[1] == "list-models":
         list_models()
         return
 
-    if command == "transcribe":
-        parser = argparse.ArgumentParser(add_help=False)
-        parser.add_argument("audio", nargs="?", help="Ruta al archivo de audio")
-        parser.add_argument("--model", "-m", default="base", help="Modelo a usar (default: base)")
-        parser.add_argument("--output", "-o", help="Ruta exacta del .txt de salida")
-        parser.add_argument("--output-dir", "-d", help="Directorio para guardar el .txt (nombre auto-generado)")
-        parser.add_argument("--verbose", "-v", action="store_true", help="Mostrar timestamps")
-        parser.add_argument("--gpu", action="store_true", help="Usar GPU en vez de CPU")
-        parser.add_argument("--help", "-h", action="store_true", help="Mostrar ayuda")
+    parser = argparse.ArgumentParser(add_help=False)
+    parser.add_argument("audio", nargs="?", help="Ruta al archivo de audio")
+    parser.add_argument("--model", "-m", default="base")
+    parser.add_argument("--output", "-o")
+    parser.add_argument("--output-dir", "-d")
+    parser.add_argument("--language", "-l", default="es")
+    parser.add_argument("--verbose", "-v", action="store_true")
+    parser.add_argument("--gpu", action="store_true")
+    parser.add_argument("--help", "-h", action="store_true")
 
-        args, unknown = parser.parse_known_args(sys.argv[2:])
+    args, unknown = parser.parse_known_args(sys.argv[1:])
 
-        if args.help or not args.audio:
-            print(HELP_TEXT)
-            return
-
-        transcribe(args)
-    else:
-        print(f"Comando desconocido: {command}")
+    if args.help or not args.audio:
         print(HELP_TEXT)
-        sys.exit(1)
+        return
+
+    transcribe(args)
+
 
 if __name__ == "__main__":
     main()
