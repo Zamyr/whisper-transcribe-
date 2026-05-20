@@ -1,6 +1,8 @@
 import argparse
 import sys
 import os
+import time
+import shutil
 
 if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
@@ -26,9 +28,9 @@ Comandos:
 
 Opciones de transcribe:
   --model, -m <nombre>   Modelo a usar (default: base)
-  --output, -o <archivo> Ruta exacta del archivo .txt de salida
-  --output-dir, -d <dir> Directorio donde guardar el .txt (nombre auto-generado)
-  --verbose, -v          Mostrar timestamps de cada segmento
+  --output, -o <archivo> Ruta exacta del .txt de salida
+  --output-dir, -d <dir> Directorio para el .txt (nombre auto-generado)
+  --verbose, -v          Muestra el texto en tiempo real
   --gpu                  Usar GPU (CUDA) en vez de CPU
   --help, -h             Muestra esta ayuda
 
@@ -36,6 +38,14 @@ Idioma: espanol (por defecto)
 GPU: desactivada por defecto, activar con --gpu
 Modelo: faster-whisper (https://github.com/guillaumekln/faster-whisper)
 """
+
+def _progress_bar(fraction, width):
+    filled = int(width * fraction)
+    return "█" * filled + "░" * (width - filled)
+
+def _fmt_time(seconds):
+    m, s = divmod(int(seconds), 60)
+    return f"{m}:{s:02d}"
 
 def list_models():
     print("Modelos disponibles:")
@@ -72,19 +82,33 @@ def transcribe(args):
     model = WhisperModel(model_name, device=device, compute_type=compute)
 
     print(f"Transcribiendo: {audio_path}")
-    print("Procesando...\n")
 
     segments, info = model.transcribe(audio_path, language="es", beam_size=5)
 
     result_lines = []
+    duration = info.duration
+    start_time = time.time()
+    cols = shutil.get_terminal_size((80, 20)).columns
+
     for segment in segments:
         text = segment.text.strip()
+        if not text:
+            continue
+
         if args.verbose:
             line = f"[{segment.start:.2f}s -> {segment.end:.2f}s] {text}"
+            print(line)
+            result_lines.append(line)
         else:
-            line = text
-        print(line)
-        result_lines.append(line)
+            result_lines.append(text)
+            progress = min(segment.end / duration, 1.0) if duration > 0 else 0
+            elapsed = time.time() - start_time
+            bar_width = min(cols - 30, 40)
+            bar = _progress_bar(progress, max(bar_width, 10))
+            print(f"\rProgreso: [{bar}] {progress*100:.0f}%  ({_fmt_time(elapsed)})", end="", flush=True)
+
+    if not args.verbose:
+        print()
 
     full_text = "\n".join(result_lines)
 
@@ -104,7 +128,7 @@ def transcribe(args):
 
     with open(output_path, "w", encoding="utf-8") as f:
         f.write(full_text)
-    print(f"\nTranscripcion guardada en: {output_path}")
+    print(f"Guardado en: {output_path}")
 
 def main():
     if len(sys.argv) < 2 or sys.argv[1] in ("--help", "-h"):
